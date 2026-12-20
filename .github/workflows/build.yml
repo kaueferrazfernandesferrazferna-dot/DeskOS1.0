@@ -14,13 +14,15 @@ jobs:
       - name: Descompactar projeto
         run: unzip -q DeskOS.zip
 
-      - name: Correção do botão de grade
+      - name: Correções de código
         working-directory: DeskOS
         run: |
-          F=app/src/main/java/com/deskos/desktop/AppFiles.kt
+          D=app/src/main/java/com/deskos/desktop
+          F=$D/AppFiles.kt
           sed -i 's/gridBtn.text = if (grid) "☰" else "▦"; //' $F
           sed -i 's/    private fun applyMode() {/    private fun applyMode() {\n        gridBtn.text = if (grid) "☰" else "▦"/' $F
-          grep -n "gridBtn" $F
+          sed -i 's/setActive(/markActive(/g' $D/*.kt
+          grep -n "markActive" $D/*.kt
 
       - uses: actions/setup-java@v4
         with:
