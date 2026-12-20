@@ -1,0 +1,37 @@
+name: Build DeskOS APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descompactar projeto
+        run: unzip -q DeskOS.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.5
+
+      - name: Compilar APKs
+        working-directory: DeskOS
+        run: gradle assembleDebug assembleRelease --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeskOS-APK
+          path: |
+            DeskOS/app/build/outputs/apk/debug/*.apk
+            DeskOS/app/build/outputs/apk/release/*.apk
